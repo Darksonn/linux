@@ -79,6 +79,7 @@ jobs:
 
         linux/scripts/kconfig/merge_config.sh -m -O out out/.config $MERGE_LIST
         make -C linux O=../out LLVM=1 ARCH=${{ matrix.arch }} olddefconfig
+        python3 .github/scripts/check_config.py out/.config $MERGE_LIST
         cp out/.config config
     - name: Print kernel configuration
       run: cat config
@@ -151,6 +152,7 @@ jobs:
         MERGE_LIST="configs/gcc/generic.config configs/gcc/${{ matrix.arch }}.config"
         linux/scripts/kconfig/merge_config.sh -m -O out out/.config $MERGE_LIST
         make -C linux O=../out ARCH=${{ matrix.arch }} CROSS_COMPILE=${{ matrix.cross_compile }} olddefconfig
+        python3 .github/scripts/check_config.py out/.config $MERGE_LIST
         cp out/.config config
     - name: Print kernel configuration
       run: cat config
@@ -208,6 +210,7 @@ jobs:
         MERGE_LIST="configs/x86_64.config configs/generic.config configs/vm.config"
         linux/scripts/kconfig/merge_config.sh -m -O out out/.config $MERGE_LIST
         make -C linux O=../out LLVM=1 ARCH=x86_64 olddefconfig
+        python3 .github/scripts/check_config.py out/.config $MERGE_LIST
         cp out/.config config
     - name: Print kernel configuration
       run: cat config
