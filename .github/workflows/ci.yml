@@ -104,6 +104,8 @@ jobs:
       run: |
         make -C linux O=../out LLVM=1 CLIPPY=1 ARCH=${{ matrix.arch }} -j$(nproc)
     - name: Build rustdoc
+      # Rust 1.85.0 stdarch fails rustdoc-core on arm32 (fp-armv8/neon target_feature error).
+      if: "!(matrix.arch == 'arm' && matrix.rustc == '1.85.0')"
       run: |
         make -C linux O=../out LLVM=1 ARCH=${{ matrix.arch }} rustdoc
     - name: Run KUnit tests
