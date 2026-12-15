@@ -477,12 +477,14 @@ struct FenceGuard<'a> {
 impl<'a> Deref for FenceGuard<'a> {
     type Target = &'a Fence;
 
+    #[inline]
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
 impl Drop for FenceGuard<'_> {
+    #[inline]
     fn drop(&mut self) {
         // SAFETY: `fence` is valid because `self` is valid. `flag_ptr` is
         // merely a pointer to an integer, which lives as long as this function.
@@ -533,6 +535,7 @@ impl Fence {
     }
 
     /// Lock the fence. A helper only to be used internally in this module.
+    #[inline]
     fn lock(&self) -> FenceGuard<'_> {
         let mut guard = FenceGuard {
             inner: self,
@@ -554,6 +557,7 @@ impl Fence {
         unsafe { (*self.as_raw()).seqno }
     }
 
+    #[inline]
     fn as_raw(&self) -> *mut bindings::dma_fence {
         self.inner.get()
     }
@@ -573,11 +577,13 @@ impl Fence {
 // SAFETY: These implement the C backends refcounting methods which are proven
 // to work correctly.
 unsafe impl AlwaysRefCounted for Fence {
+    #[inline]
     fn inc_ref(&self) {
         // SAFETY: `self.as_raw()` is a pointer to a valid `struct dma_fence`.
         unsafe { bindings::dma_fence_get(self.as_raw()) }
     }
 
+    #[inline]
     unsafe fn dec_ref(ptr: NonNull<Self>) {
         // SAFETY: `ptr` is never a NULL pointer; and when `dec_ref()` is called
         // the fence is by definition still valid.
